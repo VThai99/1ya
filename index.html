@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory Book Gallery</title>
+    <link href="https://fonts.googleapis.com/css?family=Lovers+Quarrel" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to bottom, #0a192f, #112240, #1a365d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2em 0;
+            line-height: 1.5em;
+            -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+        }
+        
+        /* Book container */
+        .book-container {
+            width: 90%;
+            max-width: 1200px;
+            height: 80vh;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .book {
+            perspective: 250vw;
+            transition: opacity 0.4s 0.2s;
+        }
+        
+        .book .pages {
+            width: 60vw;
+            height: 44vw;
+            position: relative;
+            transform-style: preserve-3d;
+            backface-visibility: hidden;
+            border-radius: 4px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Pages */
+        .book .page {
+            position: absolute;
+            top: 0;
+            width: 30vw;
+            height: 44vw;
+            transform-origin: 0 0;
+            transition: transform 1.4s;
+            backface-visibility: hidden;
+            transform-style: preserve-3d;
+            cursor: pointer;
+            user-select: none;
+            background-color: #f0f0f0;
+        }
+        
+        .book .page:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0);
+            transition: background 0.7s;
+            z-index: 2;
+        }
+        
+        .book .page:nth-child(odd) {
+            pointer-events: all;
+            transform: rotateY(0deg);
+            right: 0;
+            border-radius: 0 4px 4px 0;
+            background-image: linear-gradient(to right, rgba(0,0,0,.15) 0%, rgba(0,0,0,0) 10%);
+        }
+        
+        .book .page:nth-child(odd):hover {
+            transform: rotateY(-15deg);
+        }
+        
+        .book .page:nth-child(odd):hover:before {
+            background: rgba(0, 0, 0, 0.03);
+        }
+        
+        .book .page:nth-child(odd):before {
+            background: rgba(0, 0, 0, 0);
+        }
+        
+        .book .page:nth-child(even) {
+            pointer-events: none;
+            transform: rotateY(180deg);
+            transform-origin: 100% 0;
+            left: 0;
+            border-radius: 4px 0 0 4px;
+            border-color: black;
+            background-image: linear-gradient(to left, rgba(0,0,0,.12) 0%, rgba(0,0,0,0) 10%);
+        }
+        
+        .book .page:nth-child(even):before {
+            background: rgba(0, 0, 0, 0.2);
+        }
+        
+        .book .page.grabbing {
+            transition: none;
+        }
+        
+        .book .page.flipped:nth-child(odd) {
+            pointer-events: none;
+            transform: rotateY(-180deg);
+        }
+        
+        .book .page.flipped:nth-child(odd):before {
+            background: rgba(0, 0, 0, 0.2);
+        }
+        
+        .book .page.flipped:nth-child(even) {
+            pointer-events: all;
+            transform: rotateY(0deg);
+        }
+        
+        .book .page.flipped:nth-child(even):hover {
+            transform: rotateY(15deg);
+        }
+        
+        .book .page.flipped:nth-child(even):hover:before {
+            background: rgba(0, 0, 0, 0.03);
+        }
+        
+        .book .page.flipped:nth-child(even):before {
+            background: rgba(0, 0, 0, 0);
+        }
+        
+        .page:nth-child(odd) {
+            background-position: right top;
+        }
+        
+        /* Page content */
+        .page-content {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        /* Cover design */
+        .cover {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(135deg, #2a4365, #1a365d);
+            color: white;
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+        }
+        
+        .cover h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            font-family: 'Lovers Quarrel', cursive;
+        }
+        
+        .cover p {
+            font-size: 1.2em;
+            max-width: 80%;
+            line-height: 1.6;
+        }
+        
+        .back-cover {
+            background: linear-gradient(135deg, #1a365d, #2a4365);
+            color: white;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .back-cover h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            font-family: 'Lovers Quarrel', cursive;
+        }
+        
+        /* Image styling */
+        .page-image {
+            width: 90%;
+            height: 75%;
+            object-fit: contain;
+            border-radius: 5px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            background-color: rgba(240, 240, 240, 0.8);
+            padding: 10px;
+        }
+        
+        .page-caption {
+            width: 90%;
+            text-align: center;
+            font-size: 1.2em;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        /* Navigation buttons */
+        /*
+        .nav-buttons {
+            position: absolute;
+            bottom: -60px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+        }
+        
+        .nav-button {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+        
+        .nav-button:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: translateY(-3px);
+        }
+        
+        .nav-button:active {
+            transform: translateY(0);
+        }
+        
+        .nav-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        */
+        
+        /* Page number */
+        .page-number {
+            position: absolute;
+            bottom: 20px;
+            font-size: 0.9em;
+            color: #666;
+            width: 100%;
+            text-align: center;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .book .pages {
+                width: 90vw;
+                height: 65vw;
+            }
+            
+            .book .page {
+                width: 45vw;
+                height: 65vw;
+            }
+            
+            .cover h1 {
+                font-size: 2em;
+            }
+            
+            .page-caption {
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="book-container">
+        <div class="book">
+            <div id="pages" class="pages">
+                <!-- Front cover -->
+                <div class="page">
+                    <div class="page-content cover">
+                        <h1>Hành Trình Ký Ức</h1>
+                        <p>Hành trình qua những khoảnh khắc đặc biệt của chúng ta</p>
+                    </div>
+                </div>
+                
+                <div class="page"></div>
+                
+                <!-- Page 1-2 -->
+                <div class="page">
+                    <div class="page-content">
+                        <img src="images/1.jpg" alt="Image 1" class="page-image">
+                        <p class="page-caption">Bức ảnh khiến anh đổ em nè</p>
+                        <div class="page-number">1</div>
+                    </div>
+                </div>
+                
+                <div class="page">
+                    <div class="page-content">
+                        <img src="images/2.jpg" alt="Image 2" class="page-image">
+                        <p class="page-caption">Bức ảnh đầu tiên 2 đứa chụp chung</p>
+                        <div class="page-number">2</div>
+                    </div>
+                </div>
+                
+                <!-- Page 3-4 -->
+                <div class="page">
+                    <div class="page-content">
+                        <img src="images/3.jpg" alt="Image 3" class="page-image">
+                        <p class="page-caption">Rồi đi Mộc Châu này</p>
+                        <div class="page-number">3</div>
+                    </div>
+                </div>
+                
+                <div class="page">
+                    <div class="page-content">
+                        <img src="images/4.jpg" alt="Image 4" class="page-image">
+                        <p class="page-caption">Sinh nhật của anh hehe</p>
+                        <div class="page-number">4</div>
+                    </div>
+                </div>
+                
+                <!-- Page 5-6 -->
+                <div class="page">
+                    <div class="page-content">
+                        <img src="images/5.jpg" alt="Image 5" class="page-image">
+                        <p class="page-caption">Đạp vịt hồ Tây</p>
+                        <div class="page-number">5</div>
+                    </div>
+                </div>
+                
+                <div class="page">
+                    <div class="page-content">
+                        <img src="images/6.jpg" alt="Image 6" class="page-image">
+                        <p class="page-caption">Noel</p>
+                        <div class="page-number">6</div>
+                    </div>
+                </div>
+                
+                <!-- Page 7-8 -->
+                <div class="page">
+                    <div class="page-content">
+                        <img src="images/7.jpg" alt="Image 7" class="page-image">
+                        <p class="page-caption">Chả nhớ là gì nữa, cái chỗ gần sông Hồng</p>
+                        <div class="page-number">7</div>
+                    </div>
+                </div>
+                
+                <div class="page">
+                    <div class="page-content">
+                        <img src="images/8.jpg" alt="Image 8" class="page-image">
+                        <p class="page-caption">Vẫn là chỗ sông Hồng nè</p>
+                        <div class="page-number">8</div>
+                    </div>
+                </div>
+                
+                <!-- Page 9-10 -->
+                <div class="page">
+                    <div class="page-content">
+                        <img src="images/9.jpg" alt="Image 9" class="page-image">
+                        <p class="page-caption">Đi hát hẹ hẹ</p>
+                        <div class="page-number">9</div>
+                    </div>
+                </div>
+                
+                <div class="page">
+                    <div class="page-content">
+                        <img src="images/10.jpg" alt="Image 10" class="page-image">
+                        <p class="page-caption">Thuỷ cung nè</p>
+                        <div class="page-number">10</div>
+                    </div>
+                </div>
+                
+                <!-- Page 11-12 -->
+                <div class="page">
+                    <div class="page-content">
+                        <img src="images/11.jpg" alt="Image 11" class="page-image">
+                        <p class="page-caption">Say vcc nhỉ </p>
+                        <div class="page-number">11</div>
+                    </div>
+                </div>
+                
+                <div class="page">
+                    <div class="page-content">
+                        <img src="images/12.jpg" alt="Image 12" class="page-image">
+                        <p class="page-caption">Hơi tối nhưng mà đẹppp</p>
+                        <div class="page-number">12</div>
+                    </div>
+                </div>
+                
+                <!-- Page 13-14 -->
+                <div class="page">
+                    <div class="page-content">
+                        <img src="images/13.jpg" alt="Image 13" class="page-image">
+                        <p class="page-caption">Mộc Châu nhưng thấy cute nên cho vào</p>
+                        <div class="page-number">13</div>
+                    </div>
+                </div>
+                
+                <div class="page">
+                    <div class="page-content">
+                        <img src="images/14.jpg" alt="Image 14" class="page-image">
+                        <p class="page-caption">Rồi mình đi Cô Tô nè</p>
+                        <div class="page-number">14</div>
+                    </div>
+                </div>
+                
+                <!-- Page 15-16 -->
+                <div class="page">
+                    <div class="page-content">
+                        <img src="images/15.jpg" alt="Image 15" class="page-image">
+                        <p class="page-caption">hihi đáng yêu</p>
+                        <div class="page-number">15</div>
+                    </div>
+                </div>
+                
+                <div class="page">
+                    <div class="page-content">
+                        <img src="images/16.jpg" alt="Image 16" class="page-image">
+                        <p class="page-caption">Rất đáng yêu</p>
+                        <div class="page-number">16</div>
+                    </div>
+                </div>
+                
+                <!-- Page 17-18 -->
+                <div class="page">
+                    <div class="page-content">
+                        <img src="images/17.jpg" alt="Image 17" class="page-image">
+                        <p class="page-caption">Nên thơ phết</p>
+                        <div class="page-number">17</div>
+                    </div>
+                </div>
+                
+                <div class="page">
+                    <div class="page-content">
+                        <img src="images/18.jpg" alt="Image 18" class="page-image">
+                        <p class="page-caption">Titanic</p>
+                        <div class="page-number">18</div>
+                    </div>
+                </div>
+                
+                <!-- Page 19-20 -->
+                <div class="page">
+                    <div class="page-content">
+                        <img src="images/19.jpg" alt="Image 19" class="page-image">
+                        <p class="page-caption">Tình vch</p>
+                        <div class="page-number">19</div>
+                    </div>
+                </div>
+                
+                <div class="page">
+                    <div class="page-content">
+                        <img src="images/20.jpg" alt="Image 20" class="page-image">
+                        <p class="page-caption">Hehe</p>
+                        <div class="page-number">20</div>
+                    </div>
+                </div>
+                
+                <!-- Page 21-22 -->
+                <div class="page">
+                    <div class="page-content">
+                        <img src="images/21.jpg" alt="Image 21" class="page-image">
+                        <p class="page-caption">Đi bụi này</p>
+                        <div class="page-number">21</div>
+                    </div>
+                </div>
+                
+                <div class="page">
+                    <div class="page-content">
+                        <img src="images/22.jpg" alt="Image 22" class="page-image">
+                        <p class="page-caption">Tắm mưa cmnl</p>
+                        <div class="page-number">22</div>
+                    </div>
+                </div>
+                
+                <!-- Page 23 & Back cover -->
+                <div class="page">
+                    <div class="page-content">
+                        <img src="images/23.jpg" alt="Image 23" class="page-image">
+                        <p class="page-caption">hehe quá đẹp</p>
+                        <div class="page-number">23</div>
+                    </div>
+                </div>
+                
+                <div class="page">
+                    <div class="page-content back-cover">
+                        <h1>Hết rồi</h1>
+                        <p>...nhưng câu chuyện của chúng ta vẫn tiếp tục</p>
+                        <p class="message">
+                            Cảm ơn em 1 năm qua đã bên anh nha. Thực ra chuyện tình mình có vui, có buồn, có giận hờn,
+                            có lúc hiểu lầm, nhưng anh luôn trân trọng từng khoảnh khắc bên em. Anh mong rằng
+                            chúng ta sẽ cùng nhau tạo thêm nhiều kỷ niệm đẹp trong những năm tháng tiếp theo. Em nhé!
+                            Đừng hỏi anh vì sao lại chọn những tấm ảnh kia, vì đơn giản anh thấy nó đẹp và nó gợi nhớ về em. Anh không thích chụp ảnh đâu, nhưng từ lúc yêu em thì máy anh nó đầy bộ nhớ cmnr, ngay cả ảnh cực xấu nhưng chỉ cần trong đó có em thì anh không bao giờ xoá đâu. Anh yêu em nhiều nhất thế giớiiiii
+                        </p> ❤️
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var pages = document.getElementsByClassName('page');
+            var currentPage = 0;
+            var maxPage = pages.length / 2 - 1; // Accounting for front and back covers
+            
+            // Set z-index for proper stacking
+            for(var i = 0; i < pages.length; i++) {
+                var page = pages[i];
+                if (i % 2 === 0) {
+                    page.style.zIndex = (pages.length - i);
+                }
+            }
+            
+            // Add page numbers and click handlers
+            for(var i = 0; i < pages.length; i++) {
+                pages[i].pageNum = i + 1;
+                pages[i].onclick = function() {
+                    if (this.pageNum % 2 === 0) {
+                        // Even page clicked (go back)
+                        this.classList.remove('flipped');
+                        this.previousElementSibling.classList.remove('flipped');
+                        currentPage = Math.floor((this.pageNum - 2) / 2);
+                    } else {
+                        // Odd page clicked (go forward)
+                        this.classList.add('flipped');
+                        this.nextElementSibling.classList.add('flipped');
+                        currentPage = Math.floor(this.pageNum / 2);
+                    }
+                }
+            }
+            
+            // Keyboard navigation
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'ArrowRight') {
+                    // Simulate next page
+                    if (currentPage < maxPage) {
+                        var pageIndex = currentPage * 2;
+                        // Flip the pages
+                        pages[pageIndex].classList.add('flipped');
+                        pages[pageIndex + 1].classList.add('flipped');
+                        currentPage++;
+                    }
+                } else if (e.key === 'ArrowLeft') {
+                    // Simulate previous page
+                    if (currentPage > 0) {
+                        currentPage--;
+                        var pageIndex = currentPage * 2;
+                        // Unflip the pages
+                        pages[pageIndex].classList.remove('flipped');
+                        pages[pageIndex + 1].classList.remove('flipped');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

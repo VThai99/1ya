@@ -1,0 +1,170 @@
+/* Base styles and reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body, html {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    background-color: #050e1f;
+    color: #fff;
+    height: 100%;
+    width: 100%;
+}
+
+/* Starry background */
+#stars-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    overflow: hidden;
+    background: linear-gradient(to bottom, #0a192f, #112240, #1a365d);
+}
+
+.star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background-color: #fff;
+    border-radius: 50%;
+    opacity: 0;
+    animation-name: twinkle, fall;
+    animation-duration: 4s, 10s;
+    animation-timing-function: ease-in-out, linear;
+    animation-iteration-count: infinite, 1;
+    animation-fill-mode: forwards;
+}
+
+@keyframes twinkle {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 1; }
+}
+
+@keyframes fall {
+    0% { transform: translateY(-100px); }
+    100% { transform: translateY(100vh); }
+}
+
+/* Main container */
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* Image gallery */
+.gallery-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 50vh; /* Reduced from 100vh to make images closer together */
+    padding-top: 20vh;
+    padding-bottom: 20vh;
+}
+
+.image-item {
+    width: 80%;
+    max-width: 800px;
+    height: 60vh; /* Reduced from 80vh to make images smaller */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    perspective: 1000px;
+    opacity: 1; /* Changed from 0 to make sure images are visible initially */
+    transform: translateY(0); /* Changed from translateY(50px) to make sure images are in place */
+    transition: opacity 0.8s ease, transform 0.8s ease;
+    margin-bottom: 50px; /* Added margin for additional spacing */
+}
+
+.image-item.aos-animate {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.image-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    transition: transform 0.5s ease, box-shadow 0.5s ease;
+}
+
+.image-item img:hover {
+    transform: scale(1.02);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7);
+}
+
+/* Message container */
+.message-container {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    margin-top: 150px;
+    margin-bottom: 150px;
+}
+
+.message-content {
+    max-width: 800px;
+    padding: 40px;
+    background: rgba(26, 54, 93, 0.3);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transform-style: preserve-3d;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 1s ease, transform 1s ease;
+}
+
+.message-content.aos-animate {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.message-content h2 {
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+    color: #e2f0ff;
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+}
+
+.message-content p {
+    font-size: 1.2rem;
+    line-height: 1.8;
+    color: #d0e1f9;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .gallery-container {
+        gap: 70vh;
+    }
+    
+    .image-item {
+        width: 90%;
+        height: 60vh;
+    }
+    
+    .message-content {
+        padding: 30px;
+    }
+    
+    .message-content h2 {
+        font-size: 2rem;
+    }
+    
+    .message-content p {
+        font-size: 1rem;
+    }
+}
