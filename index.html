@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Memory Book Gallery</title>
     <link href="https://fonts.googleapis.com/css?family=Lovers+Quarrel" rel="stylesheet">
     <style>
@@ -14,7 +14,7 @@
         
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(to bottom, #0a192f, #112240, #1a365d);
+            background: linear-gradient(to bottom, #ffc8dd, #ffafcc, #ff85a1); /* Pink gradient background */
             min-height: 100vh;
             display: flex;
             justify-content: center;
@@ -22,6 +22,40 @@
             padding: 2em 0;
             line-height: 1.5em;
             -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+            overflow-x: hidden;
+        }
+        
+        /* Loading indicator */
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 175, 204, 0.9); /* Pink loading background */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease-out;
+        }
+        
+        .loading.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 240, 245, 0.3); /* Very light pink */
+            border-radius: 50%;
+            border-top-color: #ff5a8c; /* Brighter pink for spinner */
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
         }
         
         /* Book container */
@@ -62,7 +96,7 @@
             transform-style: preserve-3d;
             cursor: pointer;
             user-select: none;
-            background-color: #f0f0f0;
+            background-color: #ffd1dc; /* Light pink color for pages */
         }
         
         .book .page:before {
@@ -164,7 +198,7 @@
             justify-content: center;
             align-items: center;
             text-align: center;
-            background: linear-gradient(135deg, #2a4365, #1a365d);
+            background: linear-gradient(135deg, #ff9fb0, #ff748c); /* Pink gradient for cover */
             color: white;
             width: 100%;
             height: 100%;
@@ -185,7 +219,7 @@
         }
         
         .back-cover {
-            background: linear-gradient(135deg, #1a365d, #2a4365);
+            background: linear-gradient(135deg, #ff748c, #ff9fb0); /* Pink gradient for back cover (reversed) */
             color: white;
             width: 100%;
             height: 100%;
@@ -204,6 +238,40 @@
             font-family: 'Lovers Quarrel', cursive;
         }
         
+        /* Message styling */
+        .message {
+            color: white;
+            width: 90%;
+            text-align: center;
+            font-size: 1.1em;
+            line-height: 1.8;
+            margin-top: 20px;
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            hyphens: auto;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+        
+        .heart {
+            color: #ff3b3b;
+            font-size: 1.5em;
+            display: inline-block;
+            animation: heartbeat 1.5s infinite;
+            margin-top: 5px;
+        }
+        
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            25% { transform: scale(1.2); }
+            50% { transform: scale(1); }
+            75% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
         /* Image styling */
         .page-image {
             width: 90%;
@@ -212,7 +280,7 @@
             border-radius: 5px;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
             margin-bottom: 20px;
-            background-color: rgba(240, 240, 240, 0.8);
+            background-color: rgba(255, 220, 230, 0.8); /* Light pink background for images */
             padding: 10px;
         }
         
@@ -220,7 +288,7 @@
             width: 90%;
             text-align: center;
             font-size: 1.2em;
-            color: #333;
+            color: #d23369; /* Darker pink for caption text */
             line-height: 1.5;
         }
         
@@ -273,7 +341,42 @@
         }
         
         /* Responsive adjustments */
+        @media (max-width: 992px) {
+            .book-container {
+                height: 70vh;
+            }
+            
+            .book .pages {
+                width: 80vw;
+                height: 60vw;
+            }
+            
+            .book .page {
+                width: 40vw;
+                height: 60vw;
+            }
+            
+            .cover h1 {
+                font-size: 2.5em;
+            }
+            
+            .page-caption {
+                font-size: 1.1em;
+            }
+            
+            .message {
+                font-size: 1em;
+                width: 85%;
+                padding: 12px;
+                line-height: 1.7;
+            }
+        }
+        
         @media (max-width: 768px) {
+            .book-container {
+                height: 65vh;
+            }
+            
             .book .pages {
                 width: 90vw;
                 height: 65vw;
@@ -292,9 +395,202 @@
                 font-size: 1em;
             }
         }
+        
+        @media (max-width: 576px) {
+            body {
+                padding: 1em 0;
+            }
+            
+            .book-container {
+                width: 95%;
+                height: 60vh;
+            }
+            
+            .book .pages {
+                width: 95vw;
+                height: 75vw;
+            }
+            
+            .book .page {
+                width: 47.5vw;
+                height: 75vw;
+            }
+            
+            .cover h1 {
+                font-size: 1.8em;
+                margin-bottom: 10px;
+            }
+            
+            .cover p {
+                font-size: 1em;
+                max-width: 90%;
+            }
+            
+            .back-cover h1 {
+                font-size: 1.8em;
+            }
+            
+            .page-image {
+                width: 95%;
+                height: 70%;
+                padding: 5px;
+            }
+            
+            .page-caption {
+                font-size: 0.9em;
+                width: 95%;
+            }
+            
+            .message {
+                font-size: 0.9em;
+                width: 95%;
+                line-height: 1.6;
+                padding: 10px;
+                margin-top: 15px;
+                margin-bottom: 15px;
+            }
+            
+            .page-number {
+                bottom: 10px;
+                font-size: 0.8em;
+            }
+        }
+        
+        /* Mobile orientation handling */
+        @media (max-width: 576px) and (orientation: portrait) {
+            .book-container {
+                height: 80vh;
+            }
+            
+            .book .pages {
+                width: 90vw;
+                height: 140vw;
+            }
+            
+            .book .page {
+                width: 45vw;
+                height: 140vw;
+            }
+            
+            /* Adjust message for portrait orientation */
+            .message {
+                font-size: 0.9em;
+                width: 95%;
+                padding: 10px 5px;
+                line-height: 1.5;
+            }
+            
+            /* More vertical space for content in portrait mode */
+            .page-content.back-cover {
+                justify-content: flex-start;
+                padding-top: 40px;
+            }
+        }
+        
+        /* Extra small devices */
+        @media (max-width: 380px) {
+            .message {
+                font-size: 0.8em;
+                width: 100%;
+                padding: 8px;
+                line-height: 1.5;
+                margin-top: 10px;
+            }
+            
+            .heart {
+                font-size: 1.2em;
+                margin-top: 3px;
+            }
+            
+            .back-cover h1 {
+                font-size: 1.5em;
+                margin-bottom: 10px;
+            }
+            
+            .back-cover p {
+                font-size: 0.9em;
+                margin-bottom: 10px;
+            }
+            
+            .page-content {
+                padding: 15px 10px;
+            }
+        }
+        
+        /* iPhone 14 Pro Max and similar devices */
+        @media (min-width: 390px) and (max-width: 430px) {
+            .message {
+                font-size: 0.5em !important;
+                width: 95%;
+                padding: 10px 5px;
+                line-height: 1.6;
+                margin-top: 5px;
+                margin-bottom: 15px;
+            }
+            
+            .heart {
+                font-size: 1.3em;
+            }
+            
+            .back-cover h1 {
+                font-size: 1.7em;
+            }
+            
+            .back-cover p {
+                font-size: 1em;
+                margin-bottom: 15px;
+            }
+            
+            /* Ensure the page content container has enough space */
+            .page-content.back-cover {
+                padding: 15px 8px;
+                justify-content: flex-start;
+                padding-top: 60px;
+            }
+        }
+        
+        /* Mobile instruction overlay */
+        .mobile-instructions {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 192, 203, 0.9); /* Pink background */
+            color: #d23369; /* Darker pink text */
+            padding: 10px 15px;
+            border-radius: 30px;
+            font-size: 0.9em;
+            box-shadow: 0 4px 15px rgba(255, 175, 188, 0.4); /* Pink shadow */
+            z-index: 100;
+            opacity: 1;
+            transition: opacity 0.5s ease;
+            text-align: center;
+            white-space: nowrap;
+            display: none; /* Hidden by default, will be shown on mobile */
+        }
+        
+        .mobile-instructions.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        /* Show instructions only on mobile */
+        @media (max-width: 992px) {
+            .mobile-instructions {
+                display: block;
+            }
+        }
     </style>
 </head>
 <body>
+    <div class="loading" id="loading">
+        <div class="loading-spinner"></div>
+    </div>
+    
+    <div class="mobile-instructions" id="mobile-instructions">
+        Vuốt sang trái/phải hoặc chạm vào trang để lật ↔️
+    </div>
+    
     <div class="book-container">
         <div class="book">
             <div id="pages" class="pages">
@@ -414,7 +710,7 @@
                 <div class="page">
                     <div class="page-content">
                         <img src="images/13.jpg" alt="Image 13" class="page-image">
-                        <p class="page-caption">Mộc Châu nhưng thấy cute nên cho vào</p>
+                        <p class="page-caption">Rồi mình đi Cô Tô nè</p>
                         <div class="page-number">13</div>
                     </div>
                 </div>
@@ -422,7 +718,7 @@
                 <div class="page">
                     <div class="page-content">
                         <img src="images/14.jpg" alt="Image 14" class="page-image">
-                        <p class="page-caption">Rồi mình đi Cô Tô nè</p>
+                        <p class="page-caption">Nhìn kìaaa</p>
                         <div class="page-number">14</div>
                     </div>
                 </div>
@@ -508,12 +804,13 @@
                     <div class="page-content back-cover">
                         <h1>Hết rồi</h1>
                         <p>...nhưng câu chuyện của chúng ta vẫn tiếp tục</p>
+                        <!-- message section -->
                         <p class="message">
                             Cảm ơn em 1 năm qua đã bên anh nha. Thực ra chuyện tình mình có vui, có buồn, có giận hờn,
                             có lúc hiểu lầm, nhưng anh luôn trân trọng từng khoảnh khắc bên em. Anh mong rằng
                             chúng ta sẽ cùng nhau tạo thêm nhiều kỷ niệm đẹp trong những năm tháng tiếp theo. Em nhé!
                             Đừng hỏi anh vì sao lại chọn những tấm ảnh kia, vì đơn giản anh thấy nó đẹp và nó gợi nhớ về em. Anh không thích chụp ảnh đâu, nhưng từ lúc yêu em thì máy anh nó đầy bộ nhớ cmnr, ngay cả ảnh cực xấu nhưng chỉ cần trong đó có em thì anh không bao giờ xoá đâu. Anh yêu em nhiều nhất thế giớiiiii
-                        </p> ❤️
+                        </p> <span class="heart">❤️</span>
                     </div>
                 </div>
             </div>
@@ -525,6 +822,46 @@
             var pages = document.getElementsByClassName('page');
             var currentPage = 0;
             var maxPage = pages.length / 2 - 1; // Accounting for front and back covers
+            var touchStartX = 0;
+            var touchEndX = 0;
+            var isTouching = false;
+            var minSwipeDistance = 50; // Minimum distance for a swipe to register
+            var loading = document.getElementById('loading');
+            var instructions = document.getElementById('mobile-instructions');
+            var imageCount = document.querySelectorAll('.page-image').length;
+            var imagesLoaded = 0;
+            
+            // Preload images
+            var images = document.querySelectorAll('.page-image');
+            if (images.length === 0) {
+                // If no images are found, hide the loading screen
+                loading.classList.add('hidden');
+            } else {
+                images.forEach(function(img) {
+                    // Create a clone to track when it's loaded
+                    var tempImg = new Image();
+                    tempImg.onload = function() {
+                        imagesLoaded++;
+                        if (imagesLoaded >= imageCount) {
+                            // All images are loaded
+                            loading.classList.add('hidden');
+                        }
+                    };
+                    tempImg.onerror = function() {
+                        // Count failed loads too to avoid infinite loading
+                        imagesLoaded++;
+                        if (imagesLoaded >= imageCount) {
+                            loading.classList.add('hidden');
+                        }
+                    };
+                    tempImg.src = img.src;
+                });
+                
+                // Fallback - hide loading after 5 seconds regardless
+                setTimeout(function() {
+                    loading.classList.add('hidden');
+                }, 5000);
+            }
             
             // Set z-index for proper stacking
             for(var i = 0; i < pages.length; i++) {
@@ -537,7 +874,12 @@
             // Add page numbers and click handlers
             for(var i = 0; i < pages.length; i++) {
                 pages[i].pageNum = i + 1;
-                pages[i].onclick = function() {
+                pages[i].onclick = function(e) {
+                    // Prevent default behavior for touch events
+                    if (e.cancelable) {
+                        e.preventDefault();
+                    }
+                    
                     if (this.pageNum % 2 === 0) {
                         // Even page clicked (go back)
                         this.classList.remove('flipped');
@@ -548,6 +890,13 @@
                         this.classList.add('flipped');
                         this.nextElementSibling.classList.add('flipped');
                         currentPage = Math.floor(this.pageNum / 2);
+                    }
+                    
+                    // Hide instructions after interaction
+                    if (instructions && !instructions.classList.contains('hidden')) {
+                        setTimeout(function() {
+                            instructions.classList.add('hidden');
+                        }, 1500);
                     }
                 }
             }
@@ -573,6 +922,73 @@
                         pages[pageIndex + 1].classList.remove('flipped');
                     }
                 }
+            });
+            
+            // Touch navigation for mobile
+            document.addEventListener('touchstart', function(e) {
+                touchStartX = e.changedTouches[0].screenX;
+                isTouching = true;
+            }, { passive: true });
+            
+            document.addEventListener('touchend', function(e) {
+                if (!isTouching) return;
+                
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipe();
+                isTouching = false;
+            }, { passive: true });
+            
+            function handleSwipe() {
+                var swipeDistance = touchEndX - touchStartX;
+                
+                // Detect swipe direction if it's a significant movement
+                if (Math.abs(swipeDistance) > minSwipeDistance) {
+                    if (swipeDistance > 0) {
+                        // Swipe right (go to previous page)
+                        if (currentPage > 0) {
+                            currentPage--;
+                            var pageIndex = currentPage * 2;
+                            pages[pageIndex].classList.remove('flipped');
+                            pages[pageIndex + 1].classList.remove('flipped');
+                        }
+                    } else {
+                        // Swipe left (go to next page)
+                        if (currentPage < maxPage) {
+                            var pageIndex = currentPage * 2;
+                            pages[pageIndex].classList.add('flipped');
+                            pages[pageIndex + 1].classList.add('flipped');
+                            currentPage++;
+                        }
+                    }
+                }
+                
+                // Hide instructions after first interaction
+                if (instructions && !instructions.classList.contains('hidden')) {
+                    setTimeout(function() {
+                        instructions.classList.add('hidden');
+                    }, 1500);
+                }
+            }
+            
+            // Prevent zooming on double tap for mobile
+            var lastTouchEnd = 0;
+            document.addEventListener('touchend', function(e) {
+                var now = (new Date()).getTime();
+                if (now - lastTouchEnd <= 300) {
+                    e.preventDefault();
+                }
+                lastTouchEnd = now;
+            }, { passive: false });
+            
+            // Add orientation change handler
+            window.addEventListener('orientationchange', function() {
+                // Slight delay to allow the browser to complete the orientation change
+                setTimeout(function() {
+                    // Force redraw of elements
+                    document.body.style.display = 'none';
+                    document.body.offsetHeight; // Trigger a reflow
+                    document.body.style.display = '';
+                }, 100);
             });
         });
     </script>
